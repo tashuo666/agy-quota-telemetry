@@ -140,4 +140,68 @@ describe('quota cycle usage aggregator', () => {
       rmSync(appData, { recursive: true, force: true });
     }
   });
+
+  it('classifies root vs subagent conversations via trajectoryMeta with zero extra DB opens', () => {
+    const appData = mkdtempSync(join(tmpdir(), 'agy-qt-usage-sub-'));
+    try {
+      const convDir = join(appData, 'conversations');
+      mkdirSync(convDir, { recursive: true });
+      const now = Date.parse('2026-12-31T08:00:00Z');
+      const freshSec = (now - 10 * 60_000) / 1000;
+
+      for (const id of ['root-1', 'sub-d1', 'sub-d2']) {
+        const p = join(convDir, `${id}.db`);
+        writeFileSync(p, 'x');
+        utimesSync(p, freshSec, freshSec);
+      }
+
+      const dbReads = [];
+      const aggregator = createUsageAggregator({
+        appDataDir: appData,
+        readDb: (_dir, convId) => {
+          dbReads.push(convId);
+          if (convId === 'root-1') {
+            return {
+              trajectoryMeta: { parentConversationId: '', rootConversationId: 'root-1', nestingDepth: 0 },
+              times: new Map([[1, { createdMs: now - 20 * 60_000 }]]),
+              generations: [{ modelName: 'Gemini Neon (High)', stepIndices: [1], inputTokens: 100_000, cacheReadTokens: 0, outputTokens: 10_000 }],
+              checkpointRequests: []
+            };
+          }
+          if (convId === 'sub-d1') {
+            return {
+              trajectoryMeta: { parentConversationId: 'root-1', rootConversationId: 'root-1', nestingDepth: 1 },
+              times: new Map([[1, { createdMs: now - 15 * 60_000 }]]),
+              generations: [{ modelName: 'Gemini Neon (High)', stepIndices: [1], inputTokens: 200_000, cacheReadTokens: 0, outputTokens: 20_000 }],
+              checkpointRequests: []
+            };
+          }
+          return {
+            trajectoryMeta: { parentConversationId: 'sub-d1', rootConversationId: 'root-1', nestingDepth: 2 },
+            times: new Map([[1, { createdMs: now - 10 * 60_000 }]]),
+            generations: [{ modelName: 'Claude Opus 4.6 (Thinking)', stepIndices: [1], inputTokens: 100_000, cacheReadTokens: 0, outputTokens: 10_000 }],
+            checkpointRequests: []
+          };
+        }
+      });
+
+      const res = aggregator.summarize({ preset: '7d', now });
+      assert.equal(dbReads.length, 3); // Exactly one read per DB, zero extra opens
+      assert.equal(res.conversationCount, 3);
+      assert.equal(res.rootConversationCount, 1);
+      assert.equal(res.subagentConversationCount, 2);
+      assert.equal(res.requestCount, 3);
+      assert.equal(res.rootRequestCount, 1);
+      assert.equal(res.subagentRequestCount, 2);
+      assert.equal(res.rootTotalTokens, 110_000);
+      assert.equal(res.subagentTotalTokens, 330_000);
+      // root-1: 0.1*3 + 0.01*15 = 0.45
+      // sub-d1: 0.2*3 + 0.02*15 = 0.90; sub-d2: 0.1*5 + 0.01*25 = 0.75 -> sub total 1.65
+      assert.ok(Math.abs(res.rootCostUsd - 0.45) < 1e-9);
+      assert.ok(Math.abs(res.subagentCostUsd - 1.65) < 1e-9);
+      assert.ok(Math.abs(res.costUsd - 2.10) < 1e-9);
+    } finally {
+      rmSync(appData, { recursive: true, force: true });
+    }
+  });
 });
