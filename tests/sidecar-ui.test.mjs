@@ -92,6 +92,8 @@ describe('sidecar web UI server', () => {
         assert.ok(html.includes(`data-key="${key}"`), `Missing Sidecar UI control for ${key}`);
       }
       assert.equal(html.includes('innerHTML'), false, 'Sidecar UI should avoid innerHTML interpolation');
+      assert.ok(html.includes('--qt-muted:'), 'Sidecar UI should namespace CSS variables as --qt-*');
+      assert.equal(/--muted\s*:|var\(--muted\)/.test(html), false, 'Sidecar UI must not collide with host --muted background variable');
       assert.ok(html.includes('data-i18n="optBoth"'), 'Dropdown options should be localized');
     } finally {
       await close();
