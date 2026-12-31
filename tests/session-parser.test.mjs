@@ -130,4 +130,30 @@ describe('session parser & lazy tool details', () => {
     assert.throws(() => parseTurnToolDetails('../bad', 0), /无效的会话 ID/);
     assert.throws(() => parseTurnToolDetails('valid-id', -1), /无效的轮次起始索引/);
   });
+
+  it('extracts deduplicated subagentRefs from invoke_subagent steps', () => {
+    const t0 = 1_700_000_000_000;
+    const steps = [
+      { step_index: 0, type: 'USER_INPUT', content: 'Investigate', created_at: new Date(t0).toISOString() },
+      {
+        step_index: 1,
+        type: 'PLANNER_RESPONSE',
+        tool_calls: [
+          { name: 'invoke_subagent', args: { Role: '"Code Investigator"', TypeName: 'DeepInvestigator' } }
+        ],
+        created_at: new Date(t0 + 100).toISOString()
+      },
+      {
+        step_index: 2,
+        type: 'GENERIC',
+        content: 'Created the following subagent:\n{\n  "conversationId": "sub-conv-123"\n}'
+      }
+    ];
+    const parsed = parseSessionData('parent-conv', { transcriptSteps: steps, database: null });
+    assert.equal(parsed.subagentRefs.length, 1);
+    assert.equal(parsed.subagentRefs[0].id, 'sub-conv-123');
+    assert.equal(parsed.subagentRefs[0].role, 'Code Investigator');
+    assert.equal(parsed.subagentRefs[0].typeName, 'DeepInvestigator');
+    assert.equal(parsed.subagentRefs[0].title, 'Code Investigator');
+  });
 });

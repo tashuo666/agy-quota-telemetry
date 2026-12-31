@@ -157,6 +157,16 @@ describe('event-driven CDP host', () => {
       assert.equal(stop.getQuotaState().fetchedAtMs, 1234567890);
       assert.equal(stop.getQuotaState().groups.length, 1);
 
+      // Verify subagents.stats RPC returns compact context/telemetry and filters invalid IDs
+      const subReply = await stop.handleRpc('subagents.stats', {
+        conversationIds: ['sub-1', '../bad', 'sub-1']
+      });
+      assert.equal(subReply.ok, true);
+      assert.ok(subReply.items['sub-1']);
+      assert.equal(subReply.items['sub-1'].contextWindow.usedPercent, 0.6);
+      assert.equal(subReply.items['sub-1'].telemetry.tps, 88.5);
+      assert.equal('../bad' in subReply.items, false);
+
       // Verify live settings broadcast
       settings.set({ composerQuotaHalo: false });
       await new Promise(r => setTimeout(r, 20));

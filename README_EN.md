@@ -15,7 +15,7 @@ An ultra-lightweight **Quota & Telemetry** plugin for **Antigravity 2.0+**, extr
 - **On-Demand Cycle Usage Dashboard**: Open the **Quota & Telemetry** Aux Pane to view **Weekly Quota Cycle / Current 5h Cycle / Today / Last 7 Days** usage — estimated cost, cache savings, total tokens, cache hit %, chats/requests, per-pool quota used %, and per-model breakdown. Scanned lazily only when opened (**zero startup overhead**).
 
 ### Telemetry & Timing
-- **Context Ring**: Real-time context utilization ring with an interactive breakdown popover (System Prompt, Skills, Tools, Chat Messages, Free Space, expandable sub-items, step cached-vs-new input bar, and Orchestrator multi-model bars).
+- **Context Ring**: Real-time context utilization ring with an interactive breakdown popover (System Prompt, Skills, Tools, Chat Messages, Free Space, expandable sub-items, step cached-vs-new input bar, Orchestrator multi-model bars, and **lazy-loaded subagent context windows** with model, utilization, tokens, cache hit %, speed, and cost).
 - **Speed & Sparkline**: Logarithmic speedometer dial + live `tok/s`; click for an interactive dual-line throughput & cache-hit SVG sparkline with crosshair hover readout, TTFT, model/tool time, thinking token share, and model breakdown.
 - **Turn Timing & Meta**: Enhances native worked-for labels with accurate durations & completion timestamps, plus an inline metadata strip (model, routing badge, cache hit %, total tokens, `tok/s`, and **estimated per-turn & cumulative session cost** in USD / CNY / HKD / TWD / EUR / GBP / JPY with cache savings).
 - **Lazy Tool Details**: Opt-in (off by default) grouped tool call inspection (Commands / Reads / Edits / Searches / Other) with argument titles and output previews loaded only when expanded.
