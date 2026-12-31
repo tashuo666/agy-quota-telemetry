@@ -5,6 +5,7 @@ import { manualLaunchCommand } from '../../lib/launcher.mjs';
 import { pluginPaths } from '../../lib/paths.mjs';
 import { createSettingsStore } from '../../lib/settings.mjs';
 import { startSidecarWebUi } from '../../lib/sidecar-ui.mjs';
+import { createUsageAggregator } from '../../lib/usage-aggregator.mjs';
 
 const PLUGIN_VERSION = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version;
 
@@ -21,10 +22,12 @@ const isDirectRun = (() => {
 export async function startTelemetrySidecar() {
   const paths = pluginPaths();
   const settings = createSettingsStore(paths.data);
+  const usageAggregator = createUsageAggregator({ appDataDir: paths.appData });
 
   const stopHost = startCdpHost({
     settings,
     appDataDir: paths.appData,
+    dataDir: paths.data,
     onStatus: msg => console.log(`[${new Date().toISOString()}] [agy-quota-telemetry] ${msg}`)
   });
 
@@ -34,6 +37,11 @@ export async function startTelemetrySidecar() {
       ...stopHost.health(),
       settings: settings.get(),
       manualCommand: manualLaunchCommand({ home: paths.home })
+    }),
+    getUsage: ({ preset, force }) => usageAggregator.summarize({
+      preset,
+      quotaState: stopHost.getQuotaState(),
+      force
     }),
     onSetSettings: patch => settings.set(patch)
   }).catch(() => async () => {});

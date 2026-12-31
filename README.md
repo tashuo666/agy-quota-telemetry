@@ -12,6 +12,7 @@
 - **输入框额度（Composer Quota）**：在输入框模型选择器旁实时显示 `5h / 周` 双环或单环剩余额度，点击展开完整各模型组（Gemini / Claude / GPT / Argon）进度条、重置倒计时与 **周额度匀速节奏参考线（日均预算 & 预计可用天数）**，支持一键刷新。
 - **输入框额度光环（Composer Quota Halo）**：基于 `ResizeObserver` 紧贴输入框圆角边框绘制柔和的剩余额度弧形光环，支持语义配色与极简单色。
 - **概览面板额度（Overview Quota）**：在右侧 Overview 面板自动挂载可折叠的「当前额度」卡片，一目了然查看各模型组 `5h / 周` 状态。
+- **本周期用量统计（Cycle Usage，按需懒加载）**：点开侧边栏 `Quota & Telemetry` 插件面板即可查看 **本轮周限额 / 当前 5h 周期 / 今日 / 近 7 天** 的累计估算花费、总消耗 Token、缓存节省与命中率、对话/请求数、各额度池已用比例以及按模型消耗分布；仅在打开面板时按需扫描，**启动零额外开销**。
 
 ### 遥测与耗时（Telemetry & Timing）
 - **上下文窗口环（Context Ring）**：显示当前会话上下文占用百分比，弹窗展示分类条形图（System Prompt / Skills / Tools / Chat Messages / 剩余空间）、可展开子项、本步输入缓存复用率及多模型 Orchestrator 上下文分布。

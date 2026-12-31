@@ -148,6 +148,15 @@ describe('event-driven CDP host', () => {
       assert.equal(toolReply.ok, true);
       assert.equal(toolReply.toolCount, 1);
 
+      // Verify quota.sync RPC stores live quota snapshot
+      const syncReply = await stop.handleRpc('quota.sync', {
+        fetchedAtMs: 1234567890,
+        groups: [{ displayName: 'Gemini', buckets: [{ bucketId: 'gemini-weekly', window: 'weekly', remainingFraction: 0.5, resetTimeMs: 1234567890 + 86400000 }] }]
+      });
+      assert.equal(syncReply.ok, true);
+      assert.equal(stop.getQuotaState().fetchedAtMs, 1234567890);
+      assert.equal(stop.getQuotaState().groups.length, 1);
+
       // Verify live settings broadcast
       settings.set({ composerQuotaHalo: false });
       await new Promise(r => setTimeout(r, 20));

@@ -12,6 +12,7 @@ An ultra-lightweight **Quota & Telemetry** plugin for **Antigravity 2.0+**, extr
 - **Composer Quota**: Dual concentric ring (`5h / weekly`) or single ring next to the model selector; click to view all model groups (Gemini / Claude / GPT / Argon), progress bars, reset countdowns, **weekly linear pace reference tick** (daily budget & projected days left), and a one-click refresh button.
 - **Composer Quota Halo**: Smooth `ResizeObserver`-driven SVG progress halo around the composer card (semantic or monochrome tone).
 - **Overview Quota**: Collapsible "Quota" card inside Antigravity's Overview panel showing `5h` and `7d` pills with reset tooltips.
+- **On-Demand Cycle Usage Dashboard**: Open the **Quota & Telemetry** Aux Pane to view **Weekly Quota Cycle / Current 5h Cycle / Today / Last 7 Days** usage — estimated cost, cache savings, total tokens, cache hit %, chats/requests, per-pool quota used %, and per-model breakdown. Scanned lazily only when opened (**zero startup overhead**).
 
 ### Telemetry & Timing
 - **Context Ring**: Real-time context utilization ring with an interactive breakdown popover (System Prompt, Skills, Tools, Chat Messages, Free Space, expandable sub-items, step cached-vs-new input bar, and Orchestrator multi-model bars).

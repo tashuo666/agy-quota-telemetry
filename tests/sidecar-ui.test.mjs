@@ -27,8 +27,17 @@ describe('sidecar web UI server', () => {
     const close = await startSidecarWebUi({
       port,
       token,
-      version: '1.0.0',
+      version: '1.2.0',
       getStatus: async () => ({ connected: true, mode: 'event-driven', attachedTargets: 1, settings: settings.get() }),
+      getUsage: async ({ preset, force }) => ({
+        preset,
+        force,
+        status: 'active',
+        totalTokens: 123_456,
+        costUsd: 0.42,
+        pools: [],
+        models: []
+      }),
       onSetSettings: patch => settings.set(patch)
     });
 
@@ -37,9 +46,22 @@ describe('sidecar web UI server', () => {
       assert.equal(htmlRes.status, 200);
       assert.match(await htmlRes.text(), /Quota &amp; Telemetry/);
 
-      // Unauthorized API call should return 401
+      // Unauthorized API calls should return 401
       const unauth = await fetch(`${close.origin}/api/status`);
       assert.equal(unauth.status, 401);
+      const unauthUsage = await fetch(`${close.origin}/api/usage?range=weeklyQuota`);
+      assert.equal(unauthUsage.status, 401);
+
+      // Authorized usage call
+      const usageRes = await fetch(`${close.origin}/api/usage?range=5hQuota&force=1`, {
+        headers: { 'X-Sidecar-Token': token }
+      });
+      assert.equal(usageRes.status, 200);
+      const usageJson = await usageRes.json();
+      assert.equal(usageJson.ok, true);
+      assert.equal(usageJson.usage.preset, '5hQuota');
+      assert.equal(usageJson.usage.force, true);
+      assert.equal(usageJson.usage.totalTokens, 123_456);
 
       // Authorized status call
       const statusRes = await fetch(`${close.origin}/api/status`, {

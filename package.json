@@ -1,6 +1,6 @@
 {
   "name": "agy-quota-telemetry",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Ultra-lightweight quota & telemetry plugin for Antigravity — composer quota & halo, overview quota, context ring, speed sparkline, turn timing & lazy tool details with event-driven CDP.",
   "license": "MIT",
   "type": "module",
