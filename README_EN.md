@@ -16,7 +16,7 @@ An ultra-lightweight **Quota & Telemetry** plugin for **Antigravity 2.0+**, extr
 ### Telemetry & Timing
 - **Context Ring**: Real-time context utilization ring with an interactive breakdown popover (System Prompt, Skills, Tools, Chat Messages, Free Space, expandable sub-items, step cached-vs-new input bar, and Orchestrator multi-model bars).
 - **Speed & Sparkline**: Logarithmic speedometer dial + live `tok/s`; click for an interactive dual-line throughput & cache-hit SVG sparkline with crosshair hover readout, TTFT, model/tool time, thinking token share, and model breakdown.
-- **Turn Timing & Meta**: Enhances native worked-for labels with accurate durations & completion timestamps, plus an inline metadata strip (model, routing badge, cache hit %, input/output tokens, `tok/s`).
+- **Turn Timing & Meta**: Enhances native worked-for labels with accurate durations & completion timestamps, plus an inline metadata strip (model, routing badge, cache hit %, input/output tokens, `tok/s`, and **estimated per-turn & cumulative session cost** in USD / CNY / HKD / TWD / EUR / GBP / JPY with cache savings).
 - **Lazy Tool Details**: On-demand grouped tool call inspection (Commands / Reads / Edits / Searches / Other) with argument titles and output previews loaded only when expanded.
 
 ---
